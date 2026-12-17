@@ -256,16 +256,16 @@ main{padding:24px clamp(16px,3vw,36px) 48px;max-width:1240px;width:100%}
 .pager{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
 #print-area{display:none}
 @media print{
-  @page{size:A4 landscape;margin:12mm}
   body{background:#fff}
   body>*:not(#print-area){display:none!important}
   #print-area{display:block;color:#000;font-size:11pt}
   #print-area table{font-size:9.5pt}
   #print-area th,#print-area td{border:1px solid #999;padding:4px 6px}
   #print-area tr{break-inside:avoid}
-  #print-area td:nth-child(2),#print-area td:nth-child(3),#print-area td:nth-child(8){white-space:nowrap}
+  #print-area .allrep td:nth-child(2),#print-area .allrep td:nth-child(3),#print-area .allrep td:nth-child(8),#print-area .shoprep td:nth-child(2),#print-area .shoprep td:nth-child(5){white-space:nowrap}
 }
 </style>
+<style id="page-size">@media print{@page{size:A4 landscape;margin:12mm}}</style>
 </head>
 <body>
 <div id="app"><div class="login"><p class="muted">กำลังโหลด 5RE Chiang Rai…</p></div></div>
@@ -343,15 +343,18 @@ const ERR = {
   PASSWORD_WEAK:'รหัสผ่านต้องมีทั้งตัวอักษรภาษาอังกฤษและตัวเลข', MERCHANT_HAS_ACCOUNT:'ร้านนี้มีบัญชีอยู่แล้ว (ร้านละ 1 บัญชี)',
   CANNOT_DISABLE_SELF:'ไม่สามารถปิดบัญชีของตนเองได้', INVALID_MERCHANT:'ร้านค้าไม่ถูกต้อง', CAMPAIGN_LOCKED:'ค่าคงที่แคมเปญถูกล็อกระหว่างแคมเปญ',
   LIB_MISSING:'โหลดส่วนประกอบของระบบไม่สำเร็จ กรุณารีเฟรชหน้า',
-  SETUP_REQUIRED:'ระบบยังไม่ได้ตั้งค่าครั้งแรก', ISSUE_DENIED:'ฐานข้อมูลปฏิเสธการออกคูปอง (ตรวจช่วงแคมเปญ/เวลาเครื่อง แล้วลองใหม่)',
+  SETUP_REQUIRED:'ระบบยังไม่ได้ตั้งค่าครั้งแรก', NO_PROFILE:'บัญชีนี้ยังไม่มีสิทธิใช้งานระบบ', ISSUE_DENIED:'ฐานข้อมูลปฏิเสธการออกคูปอง (ตรวจช่วงแคมเปญ/เวลาเครื่อง แล้วลองใหม่)',
   SIGNUP_DISABLED:'Firebase ปิดการสร้างผู้ใช้ — เปิด Email/Password และ "Enable create (sign-up)" ใน Authentication', CURRENT_PASSWORD_WRONG:'รหัสผ่านปัจจุบันไม่ถูกต้อง',
   SERVER_ERROR:'เกิดข้อผิดพลาดที่เซิร์ฟเวอร์ กรุณาลองใหม่',
-  INVALID_HOTEL:'กรุณากรอกโรงแรม/ที่พัก (2–120 ตัวอักษร)', INVALID_NIGHTS:'จำนวนคืนต้องเป็นตัวเลข 1–60', NOTE_TOO_LONG:'ข้อมูลอื่น ๆ ยาวเกิน 500 ตัวอักษร',
+  INVALID_SPEND_CATS:'กรุณาเลือกหมวดการใช้จ่ายอย่างน้อย 1 หมวด', INVALID_SPEND:'ยอดใช้จ่ายรวมต้องครบ 1,000 บาทขึ้นไป (จำนวนเต็ม)',
+  PROVINCE_NOT_ELIGIBLE:'ผู้รับสิทธิต้องมีภูมิลำเนานอกจังหวัดเชียงราย', NOTE_TOO_LONG:'ข้อมูลอื่น ๆ ยาวเกิน 500 ตัวอักษร',
   INVALID_CAMPAIGN_NAME:'ชื่อแคมเปญต้องยาว 2–120 ตัวอักษร', INVALID_CAMPAIGN_PERIOD:'วันสิ้นสุดต้องอยู่หลังวันเริ่ม', INVALID_LIFETIME:'อายุคูปองต้องเป็นจำนวนชั่วโมง 1–720',
+  INVALID_LEGAL_NAME:'ชื่อตามทะเบียนต้องยาว 2–200 ตัวอักษร', INVALID_ADDRESS:'ที่อยู่ร้านต้องยาว 5–300 ตัวอักษร',
+  INVALID_SHOP_PHONE:'เบอร์โทรร้านไม่ถูกต้อง (เช่น 053-123-456 หรือ 081-234-5678)', INVALID_TAX_ID:'เลขประจำตัวผู้เสียภาษีไม่ถูกต้อง (13 หลัก ตรวจหลักสุดท้ายไม่ผ่าน)', INVALID_ENTITY_TYPE:'กรุณาเลือกประเภทผู้ประกอบการ',
   MERCHANT_HAS_REDEMPTIONS:'ร้านนี้มีรายการใช้สิทธิแล้ว ลบไม่ได้ — ใช้ "ปิดใช้งาน" แทน',
   INVALID_SIGNER_NAME:'กรุณากรอกชื่อ–นามสกุลผู้ลงนาม (3–120 ตัวอักษร)', INVALID_SIGNER_POSITION:'กรุณากรอกตำแหน่งผู้ลงนาม (2–120 ตัวอักษร)'
 };
-const AUTH_ERRORS = new Set(['AUTH_REQUIRED','SESSION_INVALID','SESSION_EXPIRED','ACCOUNT_DISABLED','MERCHANT_INACTIVE']);
+const AUTH_ERRORS = new Set(['NO_PROFILE', 'AUTH_REQUIRED','SESSION_INVALID','SESSION_EXPIRED','ACCOUNT_DISABLED','MERCHANT_INACTIVE']);
 
 class AppError extends Error { constructor(code, detail){ super(code); this.code = code; this.detail = detail; } }
 const errText = e => (e && ERR[e.code]) || (e && e.code && /^[A-Z_]+$/.test(e.code) ? 'เกิดข้อผิดพลาด (' + e.code + ')' : 'เกิดข้อผิดพลาด กรุณาลองใหม่');
@@ -377,6 +380,7 @@ const ymdBkk = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 
 const fmtCode = c => String(c || '').replace(/^(.{4})(.{4})(.{4})$/, '$1-$2-$3');
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)));
 const normPhone = p => { let d = String(p || '').replace(/\D/g, ''); if (/^66\d{8,9}$/.test(d)) d = '0' + d.slice(2); return /^0[2-9]\d{7,8}$/.test(d) ? d : null; };
+const fmtTel = d => !d ? '' : d.length === 9 ? d.replace(/^(\d{3})(\d{3})(\d{3})$/, '$1-$2-$3') : fmtPhone(d);
 const fmtPhone = d => d && d.length === 10 ? d.replace(/^(\d{3})(\d{3})(\d{4})$/, '$1-$2-$3') : (d || '');
 const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 const badge = s => { const x = STATUS[s] || { t: s, i: 'circle-help' }; return `<span class="badge b-${esc(s)}">${ic(x.i)}${esc(x.t)}</span>`; };
@@ -432,17 +436,36 @@ const confirmDialog = (title, body, ok = 'ยืนยัน', cls = '') =>
    จำลองกติกาเดียวกับระบบจริง: โควตา, ตรวจซ้ำ, หมดอายุ, idempotency, สิทธิ role
    ===================================================================== */
 const H_MS = 3600e3;
-const DEFAULT_CAMPAIGN = { name: '5RE Chiang Rai', start_at: '2026-12-14T17:00:00.000Z', end_at: '2027-02-28T17:00:00.000Z',
+const DEFAULT_CAMPAIGN = { name: '5RE Chiang Rai', start_at: '2026-12-19T17:00:00.000Z', end_at: '2027-03-31T17:00:00.000Z',
   quota: 200, discount: 300, min_amount: 300, max_budget: 60000, lifetime_hours: 120 };
 const SERVICE_TYPES_SEED = [['thai_massage','นวดแผนไทย'],['foot_massage','นวดเท้า'],['oil_aroma','นวดน้ำมัน/อโรมา'],['herbal','นวดสมุนไพร'],
   ['body_spa','สปาผิวกาย'],['spa_package','Spa Package'],['other','อื่น ๆ (ระบุ)']];
-function checkStay(hotel, nights, note) {
-  const h = String(hotel || '').trim().replace(/\s+/g, ' '), n = Number(nights), t = String(note || '').trim();
-  if (h.length < 2 || h.length > 120) throw new AppError('INVALID_HOTEL');
-  if (!Number.isInteger(n) || n < 1 || n > 60) throw new AppError('INVALID_NIGHTS');
+// หมวดการใช้จ่ายในเชียงราย (เงื่อนไข: รวมครบ 1,000 บาท จากหมวดใดก็ได้ ไม่จำเป็นต้องเข้าพัก)
+const SPEND_CATS = [['lodging', 'ที่พัก'], ['food', 'อาหาร & คาเฟ่'], ['souvenir', 'ของฝาก'], ['community', 'ท่องเที่ยวชุมชน']];
+const MIN_SPEND = 1000;
+const catText = arr => (arr || []).map(c => (SPEND_CATS.find(x => x[0] === c) || [c, c])[1]).join(', ');
+function checkSpend(categories, spend, note) {
+  const cats = [...new Set(Array.isArray(categories) ? categories : [])], n = Number(spend), t = String(note || '').trim();
+  if (!cats.length || cats.some(c => !SPEND_CATS.some(x => x[0] === c))) throw new AppError('INVALID_SPEND_CATS');
+  if (!Number.isInteger(n) || n < MIN_SPEND || n > 10000000) throw new AppError('INVALID_SPEND');
   if (t.length > 500) throw new AppError('NOTE_TOO_LONG');
-  return { hotel: h, nights: n, note: t || null };
+  return { categories: SPEND_CATS.map(x => x[0]).filter(c => cats.includes(c)), spend: n, note: t || null };
 }
+const taxIdOk = id => { if (!/^\d{13}$/.test(id)) return false; let s = 0; for (let i = 0; i < 12; i++) s += +id[i] * (13 - i); return (11 - s % 11) % 10 === +id[12]; };
+// ข้อมูลร้านสำหรับรายงาน/ใบแจ้งหนี้ — คืนเฉพาะฟิลด์ที่ส่งมา (undefined = ไม่เปลี่ยน, '' = ล้างค่า)
+function checkShopInfo({ p_legal_name, p_address, p_shop_phone, p_tax_id, p_entity_type, p_vat }) {
+  const out = {}, clean = v => String(v || '').trim().replace(/\s+/g, ' ');
+  if (p_legal_name !== undefined) { const v = clean(p_legal_name); if (v && (v.length < 2 || v.length > 200)) throw new AppError('INVALID_LEGAL_NAME'); out.legal_name = v || null; }
+  if (p_address !== undefined) { const v = clean(p_address); if (v && (v.length < 5 || v.length > 300)) throw new AppError('INVALID_ADDRESS'); out.address = v || null; }
+  if (p_shop_phone !== undefined) { const raw = String(p_shop_phone || '').trim(), v = raw ? normPhone(raw) : null; if (raw && !v) throw new AppError('INVALID_SHOP_PHONE'); out.phone = v; }
+  if (p_tax_id !== undefined) { const v = String(p_tax_id || '').replace(/\D/g, ''); if (v && !taxIdOk(v)) throw new AppError('INVALID_TAX_ID'); out.tax_id = v || null; }
+  if (p_entity_type !== undefined) { if (p_entity_type && !['JURISTIC', 'INDIVIDUAL'].includes(p_entity_type)) throw new AppError('INVALID_ENTITY_TYPE'); out.entity_type = p_entity_type || null; }
+  if (p_vat !== undefined) out.vat_registered = p_vat === null ? null : !!p_vat;
+  return out;
+}
+const SHOP_INFO_KEYS = { legal_name: 'legalName', address: 'address', phone: 'phone', tax_id: 'taxId', entity_type: 'entityType', vat_registered: 'vatRegistered' };
+const shopInfoOf = m => m ? { name: m.name, legal_name: m.legal_name || null, address: m.address || null, phone: m.phone || null, tax_id: m.tax_id || null,
+  entity_type: m.entity_type || null, vat_registered: m.vat_registered === true ? true : m.vat_registered === false ? false : null } : null;
 function checkCampaign({ p_name, p_start, p_end, p_lifetime }) {
   const name = String(p_name || '').trim().replace(/\s+/g, ' '), st = Date.parse(p_start), en = Date.parse(p_end), lh = Number(p_lifetime);
   if (name.length < 2 || name.length > 120) throw new AppError('INVALID_CAMPAIGN_NAME');
@@ -474,24 +497,25 @@ class DemoBackend {
     const now = Date.now();
     const st = {
       campaign: { ...DEFAULT_CAMPAIGN, start_at: new Date(now - 6 * 24 * H_MS).toISOString() },
-      merchants: [1, 2, 3, 4, 5, 6].map(i => ({ id: i, name: 'ร้านค้าร่วมโครงการ ' + i, active: true, signer_name: null, signer_position: null, signer_updated_at: null })),
+      merchants: [1, 2, 3, 4, 5, 6].map(i => ({ id: i, name: 'ร้านค้าร่วมโครงการ ' + i, active: true, signer_name: null, signer_position: null, signer_updated_at: null,
+        legal_name: null, address: null, phone: null, tax_id: null, entity_type: null, vat_registered: null })),
       users: { admin: { id: 'u-admin', username: 'admin', role: 'admin', merchant_id: null, active: true, valid_after: 0 } },
       service_types: SERVICE_TYPES_SEED.map(([code, label], i) => ({ code, label, requires_detail: code === 'other', sort: i })),
       coupons: [], redemptions: [], audit: [], attempts: []
     };
     for (let i = 1; i <= 6; i++) st.users['shop' + i] = { id: 'u-shop' + i, username: 'shop' + i, role: 'merchant', merchant_id: i, active: true, valid_after: 0 };
-    const people = [['สมชาย ใจดี','กรุงเทพมหานคร','0812345601','เลอ เมอริเดียน เชียงราย',3,-100,1,'thai_massage',600],
-      ['วิภาวรรณ แก้วมณี','เชียงใหม่','0823456702','เดอะ ริเวอร์ เฮาส์',2,-90,2,'spa_package',1500],
-      ['ประเสริฐ ทองคำ','ขอนแก่น','0834567803','เลอ เมอริเดียน เชียงราย',4,-70,1,'foot_massage',400],
-      ['กมลชนก ศรีสุข','นนทบุรี','0845678904','บ้านดอยรีสอร์ต',2,-50,3,'oil_aroma',900],
-      ['ธนพล วงศ์ใหญ่','ภูเก็ต','0856789005','เวียงอินน์',1,-30,5,'herbal',300],
-      ['อรอุมา พรหมมา','ลำปาง','0867890106','เดอะ ริเวอร์ เฮาส์',2,-20,null],
-      ['ณัฐวุฒิ บุญมา','ชลบุรี','0878901207','บ้านดอยรีสอร์ต',3,-6,null],
-      ['พิมพ์ชนก ดวงดี','กรุงเทพมหานคร','0889012308','เวียงอินน์',2,-130,null]];
-    people.forEach(([name, province, phone, hotel, nights, offH, shop, svc, amt]) => {
+    const people = [['สมชาย ใจดี','กรุงเทพมหานคร','0812345601',['lodging','food'],2400,-100,1,'thai_massage',600],
+      ['วิภาวรรณ แก้วมณี','เชียงใหม่','0823456702',['food','souvenir'],1350,-90,2,'spa_package',1500],
+      ['ประเสริฐ ทองคำ','ขอนแก่น','0834567803',['lodging'],1800,-70,1,'foot_massage',400],
+      ['กมลชนก ศรีสุข','นนทบุรี','0845678904',['community','food'],1100,-50,3,'oil_aroma',900],
+      ['ธนพล วงศ์ใหญ่','ภูเก็ต','0856789005',['souvenir'],1020,-30,5,'herbal',300],
+      ['อรอุมา พรหมมา','ลำปาง','0867890106',['food'],1200,-20,null],
+      ['ณัฐวุฒิ บุญมา','ชลบุรี','0878901207',['lodging','community'],3500,-6,null],
+      ['พิมพ์ชนก ดวงดี','กรุงเทพมหานคร','0889012308',['food','souvenir'],1500,-130,null]];
+    people.forEach(([name, province, phone, categories, spend, offH, shop, svc, amt]) => {
       const issued = now + offH * H_MS;
       const c = { id: 'c-' + this.code(10), display_code: this.code(12), token: '5RE:' + this.code(26), recipient_name: name,
-        normalized_name: this.normName(name), province, phone, hotel, nights, note: null, issued_at: new Date(issued).toISOString(),
+        normalized_name: this.normName(name), province, phone, categories, spend, note: null, issued_at: new Date(issued).toISOString(),
         lifetime_hours: 120, status: 'AVAILABLE', cancel_reason: null };
       st.coupons.push(c);
       if (shop) {
@@ -556,7 +580,7 @@ class DemoBackend {
     const c = this.couponOf(r), m = this.st.merchants.find(x => x.id === r.merchant_id), s = this.st.service_types.find(x => x.code === r.service_type);
     const prevS = r.previous && this.st.service_types.find(x => x.code === r.previous.service_type);
     return { ...r, display_code: r.display_code || c.display_code, recipient_name: r.recipient_name || c.recipient_name, province: r.province || c.province,
-      hotel: c.hotel || null, nights: c.nights || null, merchant_name: m ? m.name : 'ร้าน #' + r.merchant_id + ' (ลบแล้ว)',
+      categories: c.categories || null, spend: c.spend || null, merchant_name: m ? m.name : 'ร้าน #' + r.merchant_id + ' (ลบแล้ว)',
       service_label: s ? s.label : r.service_type, corrected: !!r.corrected_at,
       previous_label: r.previous ? (prevS ? prevS.label : r.previous.service_type) : null };
   }
@@ -600,28 +624,30 @@ class DemoBackend {
     }
     const t = Date.now();
     const byP = {}; this.st.coupons.forEach(x => { const o = byP[x.province] ||= { province: x.province, issued: 0, redeemed: 0, available: 0 }; o.issued++; if (x.status === 'REDEEMED') o.redeemed++; if (this.eff(x, t) === 'AVAILABLE') o.available++; });
-    const byH = {}; let nights = 0, guests = 0;
-    this.st.coupons.filter(x => x.status !== 'CANCELLED' && x.hotel).forEach(x => { const o = byH[x.hotel] ||= { hotel: x.hotel, guests: 0, nights: 0, redeemed: 0 }; o.guests++; o.nights += +x.nights || 0; if (x.status === 'REDEEMED') o.redeemed++; nights += +x.nights || 0; guests++; });
+    const byC = Object.fromEntries(SPEND_CATS.map(([code, label]) => [code, { code, label, guests: 0, redeemed: 0 }])); let spendTotal = 0, guests = 0;
+    this.st.coupons.filter(x => x.status !== 'CANCELLED' && x.spend).forEach(x => { guests++; spendTotal += +x.spend || 0;
+      (x.categories || []).forEach(c => { const o = byC[c]; if (o) { o.guests++; if (x.status === 'REDEEMED') o.redeemed++; } }); });
     const daily = {}; R.forEach(r => { const d = ymdBkk(new Date(r.redeemed_at)); const o = daily[d] ||= { day: d, count: 0, discount_amount: 0 }; o.count++; o.discount_amount += +r.discount_amount; });
     const s = this.sums(R);
     return { role: 'admin', server_now: new Date().toISOString(), quota: c.quota, discount: c.discount, max_budget: c.max_budget,
       issuable: k.q, available: k.a, redeemed: k.r, expired: k.e, cancelled: k.x, issued: k.n, unused_rights: c.quota - k.r,
       budget_used: k.r * c.discount, budget_committed: k.a * c.discount, budget_allocatable: k.q * c.discount,
       totals: { ...s, today_count: R.filter(r => ymdBkk(new Date(r.redeemed_at)) === today).length, voided: this.st.redemptions.length - R.length },
-      stay: { guests, nights, avg_nights: guests ? nights / guests : 0 },
+      spend: { guests, total: spendTotal, avg: guests ? spendTotal / guests : 0 },
       by_merchant: this.st.merchants.map(m => { const rs = R.filter(r => r.merchant_id === m.id); return { id: m.id, name: m.name, active: m.active, ...this.sums(rs) }; }),
       by_province: Object.values(byP).sort((a, b) => b.redeemed - a.redeemed || b.issued - a.issued),
-      by_hotel: Object.values(byH).sort((a, b) => b.guests - a.guests || b.nights - a.nights),
+      by_category: Object.values(byC),
       by_service: this.st.service_types.map(s2 => { const rs = R.filter(r => r.service_type === s2.code); return { code: s2.code, label: s2.label, count: rs.length, service_amount: rs.reduce((a, r) => a + +r.service_amount, 0) }; }),
       daily: Object.values(daily).sort((a, b) => a.day.localeCompare(b.day)) };
   }
-  api_issue_coupon({ p_name, p_province, p_phone, p_hotel, p_nights, p_note }) {
+  api_issue_coupon({ p_name, p_province, p_phone, p_categories, p_spend, p_note }) {
     const u = this.admin(), c = this.st.campaign, t = Date.now();
     const name = String(p_name || '').trim().replace(/\s+/g, ' '), nn = this.normName(name), phone = normPhone(p_phone);
     if (name.length < 3 || name.length > 120 || !nn || !/\S+\s+\S+/.test(name)) throw new AppError('INVALID_NAME');
     if (!PROVINCES.includes(p_province)) throw new AppError('INVALID_PROVINCE');
     if (!phone) throw new AppError('INVALID_PHONE');
-    const stay = checkStay(p_hotel, p_nights, p_note);
+    if (p_province === 'เชียงราย') throw new AppError('PROVINCE_NOT_ELIGIBLE');
+    const stay = checkSpend(p_categories, p_spend, p_note);
     if (t < Date.parse(c.start_at)) throw new AppError('CAMPAIGN_NOT_STARTED');
     if (t >= Date.parse(c.end_at)) throw new AppError('CAMPAIGN_ENDED');
     const dup = this.st.coupons.filter(x => x.status === 'REDEEMED' || this.eff(x, t) === 'AVAILABLE').sort((a, b) => (b.status === 'REDEEMED') - (a.status === 'REDEEMED'))
@@ -635,7 +661,7 @@ class DemoBackend {
     const cp = { id: 'c-' + this.code(10), display_code: this.code(12), token: '5RE:' + this.code(26), recipient_name: name, normalized_name: nn,
       province: p_province, phone, ...stay, issued_at: new Date(t).toISOString(), lifetime_hours: c.lifetime_hours, status: 'AVAILABLE', cancel_reason: null };
     this.st.coupons.push(cp);
-    this.audit(u, 'COUPON_ISSUE', 'coupon', cp.id, null, null, { display_code: cp.display_code, name, province: p_province, phone: this.mask(phone), hotel: stay.hotel, nights: stay.nights });
+    this.audit(u, 'COUPON_ISSUE', 'coupon', cp.id, null, null, { display_code: cp.display_code, name, province: p_province, phone: this.mask(phone), categories: stay.categories, spend: stay.spend });
     return { coupon_id: cp.id, display_code: cp.display_code, token: cp.token, recipient_name: name, province: p_province, issued_at: cp.issued_at,
       expires_at: new Date(this.expMs(cp)).toISOString(), discount: c.discount };
   }
@@ -643,11 +669,11 @@ class DemoBackend {
     this.admin(); const t = Date.now(), s = String(p_search || '').trim(), sc = s.replace(/[\s-]/g, '').toUpperCase(), sd = s.replace(/\D/g, '');
     const R = this.reds();
     let rows = this.st.coupons.map(c => { const r = R.find(x => x.coupon_id === c.id); const m = r && this.st.merchants.find(x => x.id === r.merchant_id);
-      return { id: c.id, display_code: c.display_code, recipient_name: c.recipient_name, province: c.province, phone: c.phone, hotel: c.hotel || null, nights: c.nights || null,
+      return { id: c.id, display_code: c.display_code, recipient_name: c.recipient_name, province: c.province, phone: c.phone, categories: c.categories || null, spend: c.spend || null,
         note: c.note || null, issued_at: c.issued_at, expires_at: new Date(this.expMs(c)).toISOString(), status: this.eff(c, t), cancel_reason: c.cancel_reason,
         transaction_id: r?.transaction_id || null, redeemed_at: r?.redeemed_at || null, merchant_name: r ? (m ? m.name : 'ร้าน #' + r.merchant_id) : null }; });
     if (s) rows = rows.filter(r => r.recipient_name.toLowerCase().includes(s.toLowerCase()) || r.display_code === sc || (sd.length >= 4 && r.phone.includes(sd))
-      || r.transaction_id === s.toUpperCase() || (r.hotel || '').toLowerCase().includes(s.toLowerCase()));
+      || r.transaction_id === s.toUpperCase());
     if (p_status) rows = rows.filter(r => r.status === p_status);
     rows.sort((a, b) => b.issued_at.localeCompare(a.issued_at));
     return { total: rows.length, rows: rows.slice(p_offset, p_offset + p_limit) };
@@ -721,7 +747,7 @@ class DemoBackend {
       if (u.role === 'admin' && p_province) rows = rows.filter(r => r.province === p_province);
       if (p_service_type) rows = rows.filter(r => r.service_type === p_service_type);
       if (s) rows = rows.filter(r => r.recipient_name.includes(s) || r.transaction_id === s.toUpperCase() || r.display_code === s.replace(/[\s-]/g, '').toUpperCase());
-      if (u.role === 'merchant') rows = rows.map(({ hotel, nights, ...x }) => x);
+      if (u.role === 'merchant') rows = rows.map(({ categories, spend, ...x }) => x);
       return rows.sort((a, b) => b.redeemed_at.localeCompare(a.redeemed_at));
     };
     const rows = filt(this.rangeRows(p_from, p_to, mid));
@@ -767,29 +793,31 @@ class DemoBackend {
     return { generated_at: new Date().toISOString(), generated_by: u.username, role: u.role, from: p_from, to: p_to, merchant_id: mid,
       merchant_name: m ? m.name : (mid ? 'ร้าน #' + mid : null), campaign_name: this.st.campaign.name,
       signer: m ? { name: m.signer_name || null, position: m.signer_position || null, updated_at: m.signer_updated_at || null } : null,
+      merchant_info: shopInfoOf(m),
       rows: rows.map(r => ({ transaction_id: r.transaction_id, coupon_id: r.display_code, recipient_name: r.recipient_name, province: r.province,
-        hotel: admin ? r.hotel : undefined, nights: admin ? r.nights : undefined, merchant_name: r.merchant_name,
+        categories: admin ? r.categories : undefined, spend: admin ? r.spend : undefined, merchant_name: r.merchant_name,
         service_label: r.service_label, service_detail: r.service_detail, redeemed_at: r.redeemed_at, service_amount: r.service_amount, discount_amount: r.discount_amount,
         customer_paid: r.customer_paid, corrected: r.corrected })),
-      range_totals: this.sums(rows), cumulative_totals: this.sums(cum), by_merchant: admin ? Object.values(byM) : null, with_stay: admin };
+      range_totals: this.sums(rows), cumulative_totals: this.sums(cum), by_merchant: admin ? Object.values(byM) : null, with_spend: admin };
   }
   accountOf(mid) { return Object.values(this.st.users).find(x => x.role === 'merchant' && x.merchant_id === mid && x.active !== 'replaced'); }
   api_admin_merchants() {
     this.admin();
     return this.st.merchants.map(m => { const p = this.accountOf(m.id);
-      return { id: m.id, name: m.name, active: m.active, redeemed_count: this.st.redemptions.filter(r => r.merchant_id === m.id).length,
+      return { ...shopInfoOf(m), id: m.id, active: m.active, redeemed_count: this.st.redemptions.filter(r => r.merchant_id === m.id).length,
         account: p ? { user_id: p.id, username: p.username, active: p.active } : null }; });
   }
-  api_admin_update_merchant({ p_id, p_name, p_active }) {
-    const u = this.admin(), name = String(p_name || '').trim().replace(/\s+/g, ' '); if (name.length < 2 || name.length > 120) throw new AppError('INVALID_NAME');
-    const m = this.st.merchants.find(x => x.id === p_id); if (!m) throw new AppError('NOT_FOUND');
-    const b = { name: m.name, active: m.active }; m.name = name; if (typeof p_active === 'boolean') m.active = p_active;
-    this.audit(u, 'MERCHANT_UPDATE', 'merchant', String(p_id), null, b, { name: m.name, active: m.active }); return { ok: true };
+  api_admin_update_merchant(p) {
+    const u = this.admin(), name = String(p.p_name || '').trim().replace(/\s+/g, ' '); if (name.length < 2 || name.length > 120) throw new AppError('INVALID_NAME');
+    const info = checkShopInfo(p);
+    const m = this.st.merchants.find(x => x.id === p.p_id); if (!m) throw new AppError('NOT_FOUND');
+    const b = { ...shopInfoOf(m), active: m.active }; m.name = name; if (typeof p.p_active === 'boolean') m.active = p.p_active; Object.assign(m, info);
+    this.audit(u, 'MERCHANT_UPDATE', 'merchant', String(p.p_id), null, b, { ...shopInfoOf(m), active: m.active }); return { ok: true };
   }
   api_admin_add_merchant({ p_name }) {
     const u = this.admin(), name = String(p_name || '').trim().replace(/\s+/g, ' '); if (name.length < 2 || name.length > 120) throw new AppError('INVALID_NAME');
     const id = Math.max(0, ...this.st.merchants.map(m => m.id)) + 1; if (id > 999) throw new AppError('INVALID_MERCHANT');
-    this.st.merchants.push({ id, name, active: true, signer_name: null, signer_position: null, signer_updated_at: null });
+    this.st.merchants.push({ id, name, active: true, signer_name: null, signer_position: null, signer_updated_at: null, legal_name: null, address: null, phone: null, tax_id: null, entity_type: null, vat_registered: null });
     this.audit(u, 'MERCHANT_ADD', 'merchant', String(id), null, null, { name }); return { ok: true, id };
   }
   api_admin_delete_merchant({ p_id }) {
@@ -898,7 +926,7 @@ class FirebaseBackend extends DemoBackend {
   expFrom(issuedAt, h) { return Math.min(tsMs(issuedAt) + (h || 120) * H_MS, this.endMs()); }
   toCoupon(id, d, pv) {
     return { id, display_code: d.displayCode, token: '5RE:' + id, recipient_name: d.recipientName, normalized_name: pv ? pv.normalizedName : '',
-      province: d.province, phone: pv ? pv.normalizedPhone : '', hotel: pv ? pv.hotel || null : null, nights: pv ? pv.nights || null : null, note: pv ? pv.note || null : null,
+      province: d.province, phone: pv ? pv.normalizedPhone : '', categories: pv ? pv.categories || null : null, spend: pv ? pv.spend || null : null, note: pv ? pv.note || null : null,
       issued_at: iso(d.issuedAt), lifetime_hours: d.lifetimeHours || 120, status: d.status, cancel_reason: d.cancelReason || null, slot_id: d.slotId };
   }
   toRed(id, d) {
@@ -914,7 +942,8 @@ class FirebaseBackend extends DemoBackend {
   toMerchant(s) {
     const x = s.data({ serverTimestamps: 'estimate' });
     return { id: +s.id, name: x.name, active: x.active !== false, account_uid: x.accountUid || null, signer_name: x.signerName || null,
-      signer_position: x.signerPosition || null, signer_updated_at: iso(x.signerUpdatedAt) };
+      signer_position: x.signerPosition || null, signer_updated_at: iso(x.signerUpdatedAt), legal_name: x.legalName || null, address: x.address || null, phone: x.phone || null,
+      tax_id: x.taxId || null, entity_type: x.entityType || null, vat_registered: typeof x.vatRegistered === 'boolean' ? x.vatRegistered : null };
   }
   async resolveId(code) {
     const v = String(code || '').replace(/[\s-]/g, '').toUpperCase();
@@ -949,7 +978,7 @@ class FirebaseBackend extends DemoBackend {
     const user = this.auth.currentUser; if (!user) throw new AppError('AUTH_REQUIRED');
     let snap;
     try { snap = await this.doc('users/' + user.uid).get({ source: 'server' }); } catch (e) { throw this.mapErr(e); }
-    if (!snap.exists) throw new AppError(user.uid === CFG.ADMIN_UID ? 'SETUP_REQUIRED' : 'ACCOUNT_DISABLED');
+    if (!snap.exists) throw new AppError(user.uid === CFG.ADMIN_UID ? 'SETUP_REQUIRED' : 'NO_PROFILE', user.uid);
     const p = { id: user.uid, ...snap.data() };
     const tr = await user.getIdTokenResult(); const authMs = Date.parse(tr.authTime);
     if (!p.active) throw new AppError('ACCOUNT_DISABLED');
@@ -1062,7 +1091,7 @@ class FirebaseBackend extends DemoBackend {
     this.admin();
     return this.st.merchants.map(m => {
       const acc = m.account_uid && this.st.users[m.account_uid];
-      return { id: m.id, name: m.name, active: m.active, redeemed_count: this.st.redemptions.filter(r => r.merchant_id === m.id).length,
+      return { ...shopInfoOf(m), id: m.id, active: m.active, redeemed_count: this.st.redemptions.filter(r => r.merchant_id === m.id).length,
         account: acc ? { user_id: acc.id, username: acc.username, active: acc.active !== false } : null };
     });
   }
@@ -1088,13 +1117,14 @@ class FirebaseBackend extends DemoBackend {
     return out;
   }
   /* ---------- API (เขียน) ---------- */
-  async api_issue_coupon({ p_name, p_province, p_phone, p_hotel, p_nights, p_note }) {
+  async api_issue_coupon({ p_name, p_province, p_phone, p_categories, p_spend, p_note }) {
     const u = this.admin(), now = Date.now(), cfg = this.st.campaign, life = cfg.lifetime_hours;
     const name = String(p_name || '').trim().replace(/\s+/g, ' '), nn = this.normName(name), phone = normPhone(p_phone);
     if (name.length < 3 || name.length > 120 || !nn || !/\S+\s+\S+/.test(name)) throw new AppError('INVALID_NAME');
     if (!PROVINCES.includes(p_province)) throw new AppError('INVALID_PROVINCE');
     if (!phone) throw new AppError('INVALID_PHONE');
-    const stay = checkStay(p_hotel, p_nights, p_note);
+    if (p_province === 'เชียงราย') throw new AppError('PROVINCE_NOT_ELIGIBLE');
+    const stay = checkSpend(p_categories, p_spend, p_note);
     if (now < Date.parse(cfg.start_at)) throw new AppError('CAMPAIGN_NOT_STARTED');
     if (now >= this.endMs()) throw new AppError('CAMPAIGN_ENDED');
     const cid = this.code(26), dcode = this.code(12), aud = this.auditRef();
@@ -1116,12 +1146,12 @@ class FirebaseBackend extends DemoBackend {
       if (!k) throw new AppError('QUOTA_FULL');
       t.set(this.doc('coupons/' + cid), { displayCode: dcode, recipientName: name, province: p_province, phoneMasked: this.mask(phone),
         issuedAt: this.ST(), issuedBy: u.id, status: 'AVAILABLE', slotId: k, lifetimeHours: life, auditId: aud.id });
-      t.set(this.doc('couponPrivate/' + cid), { phone, normalizedPhone: phone, normalizedName: nn, hotel: stay.hotel, nights: stay.nights, note: stay.note });
+      t.set(this.doc('couponPrivate/' + cid), { phone, normalizedPhone: phone, normalizedName: nn, categories: stay.categories, spend: stay.spend, note: stay.note });
       t.set(this.doc('codes/' + dcode), { couponId: cid });
       t.set(dnRef, { couponId: cid }); t.set(dpRef, { couponId: cid });
       t.update(qRef, { ['slots.' + k]: { s: 'R', i: this.ST(), h: life }, lastSlot: k });
       t.set(aud, this.auditData('COUPON_ISSUE', 'coupon', cid, null, null,
-        { display_code: dcode, name, province: p_province, phone: this.mask(phone), hotel: stay.hotel, nights: stay.nights, slot: k }));
+        { display_code: dcode, name, province: p_province, phone: this.mask(phone), categories: stay.categories, spend: stay.spend, slot: k }));
     }).catch(e => { const x = this.mapErr(e); throw x.code === 'FORBIDDEN' ? new AppError('ISSUE_DENIED') : x; });
     const s = await this.doc('coupons/' + cid).get({ source: 'server' }), d = s.data();
     return { coupon_id: cid, display_code: dcode, token: '5RE:' + cid, recipient_name: name, province: p_province,
@@ -1260,13 +1290,16 @@ class FirebaseBackend extends DemoBackend {
     });
     return { ok: true, transaction_id: p_redemption_id, coupon_status: couponStatus };
   }
-  async api_admin_update_merchant({ p_id, p_name, p_active }) {
-    this.admin(); const name = String(p_name || '').trim().replace(/\s+/g, ' ');
+  async api_admin_update_merchant(p) {
+    this.admin(); const name = String(p.p_name || '').trim().replace(/\s+/g, ' ');
     if (name.length < 2 || name.length > 120) throw new AppError('INVALID_NAME');
-    const m = this.st.merchants.find(x => x.id === p_id); if (!m) throw new AppError('NOT_FOUND');
-    const active = typeof p_active === 'boolean' ? p_active : m.active, b = this.db.batch();
-    b.update(this.doc('merchants/' + p_id), { name, active, updatedAt: this.ST() });
-    b.set(this.auditRef(), this.auditData('MERCHANT_UPDATE', 'merchant', p_id, null, { name: m.name, active: m.active }, { name, active }));
+    const info = checkShopInfo(p);
+    const m = this.st.merchants.find(x => x.id === p.p_id); if (!m) throw new AppError('NOT_FOUND');
+    const active = typeof p.p_active === 'boolean' ? p.p_active : m.active, b = this.db.batch();
+    const upd = { name, active, updatedAt: this.ST() };
+    for (const [k, f] of Object.entries(SHOP_INFO_KEYS)) if (k in info) upd[f] = info[k];
+    b.update(this.doc('merchants/' + p.p_id), upd);
+    b.set(this.auditRef(), this.auditData('MERCHANT_UPDATE', 'merchant', p.p_id, null, { ...shopInfoOf(m), active: m.active }, { ...shopInfoOf({ ...m, ...info, name }), active }));
     await b.commit(); return { ok: true };
   }
   async api_admin_add_merchant({ p_name }) {
@@ -1565,6 +1598,7 @@ async function boot() {
     S.me = await api.rpc('api_me');
   } catch (e) {
     if (e.code === 'SETUP_REQUIRED') return renderSetup();
+    if (e.code === 'NO_PROFILE') { await api.logout(); return renderLogin(`${errText(e)} — UID ที่เข้าสู่ระบบ: ${e.detail} · ADMIN_UID ในหน้าเว็บนี้: ${CFG.ADMIN_UID || '(ว่าง)'} · ถ้าเป็นบัญชี Admin ให้ตรวจว่าค่าทั้งสองตรงกัน และอัปโหลด index.html ล่าสุดแล้ว`); }
     if (AUTH_ERRORS.has(e.code)) { await api.logout(); return renderLogin(errText(e)); }
     return renderLogin(errText(e));
   }
@@ -1624,11 +1658,11 @@ VIEWS.dashboard = async (el) => {
     <section class="card"><h2>ประเภทบริการ</h2><div class="tbl-wrap"><table><thead><tr><th>บริการ</th><th class="r">รายการ</th><th class="r">ค่าบริการรวม</th></tr></thead><tbody>
       ${d.by_service.map(s => `<tr><td>${esc(s.label)}</td><td class="r num">${intf(s.count)}</td><td class="r num">${money(s.service_amount)}</td></tr>`).join('')}</tbody></table></div></section>
   </div>
-  <section class="card"><h2>การเข้าพัก</h2>
-    <div class="cards" style="margin-bottom:12px">${kpi('ผู้รับสิทธิที่ระบุที่พัก', intf(d.stay.guests), 'ไม่รวมคูปองที่ยกเลิก')}${kpi('จำนวนคืนรวม', intf(d.stay.nights), 'คืน')}${kpi('เฉลี่ยต่อคน', d.stay.avg_nights.toFixed(1), 'คืน')}</div>
-    ${d.by_hotel.length ? `<div class="tbl-wrap"><table><thead><tr><th>โรงแรม/ที่พัก</th><th class="r">ผู้รับสิทธิ</th><th class="r">คืนรวม</th><th class="r">ใช้สิทธิแล้ว</th></tr></thead><tbody>
-      ${d.by_hotel.slice(0, 15).map(h => `<tr><td>${esc(h.hotel)}</td><td class="r num">${intf(h.guests)}</td><td class="r num">${intf(h.nights)}</td><td class="r num">${intf(h.redeemed)}</td></tr>`).join('')}</tbody></table></div>
-      ${d.by_hotel.length > 15 ? `<p class="hint">แสดง 15 จาก ${d.by_hotel.length} แห่ง</p>` : ''}` : emptyBox('ยังไม่มีข้อมูลที่พัก')}</section>
+  <section class="card"><h2>การใช้จ่ายของนักท่องเที่ยวในเชียงราย</h2>
+    <div class="cards" style="margin-bottom:12px">${kpi('ยอดใช้จ่ายรวม (ตามใบเสร็จ)', money(d.spend.total), 'บาท')}${kpi('เฉลี่ยต่อคน', money(Math.round(d.spend.avg)), 'บาท')}${kpi('ผู้รับสิทธิ', intf(d.spend.guests), 'ไม่รวมคูปองที่ยกเลิก')}</div>
+    <div class="tbl-wrap"><table><thead><tr><th>หมวดการใช้จ่าย</th><th class="r">ผู้รับสิทธิที่ใช้จ่ายในหมวด</th><th class="r">ใช้สิทธิแล้ว</th></tr></thead><tbody>
+      ${d.by_category.map(c => `<tr><td>${esc(c.label)}</td><td class="r num">${intf(c.guests)}</td><td class="r num">${intf(c.redeemed)}</td></tr>`).join('')}</tbody></table></div>
+    <p class="hint">ผู้รับสิทธิ 1 คนอาจใช้จ่ายหลายหมวด</p></section>
   <section class="card"><h2>การใช้สิทธิรายวัน</h2>${d.daily.length ? `<div class="days" role="img" aria-label="กราฟจำนวนการใช้สิทธิรายวัน">${d.daily.map(x => `<i style="height:${(x.count / maxD * 100).toFixed(1)}%" title="${esc(fmtD(x.day))}: ${x.count} รายการ"></i>`).join('')}</div>
     <div class="row muted small" style="justify-content:space-between;margin-top:6px"><span>${esc(fmtD(d.daily[0].day))}</span><span>${esc(fmtD(d.daily.at(-1).day))}</span></div>` : emptyBox('ยังไม่มีการใช้สิทธิ')}</section>`;
   $('#rf').onclick = () => go('dashboard');
@@ -1646,27 +1680,25 @@ VIEWS.issue = async (el) => {
       <div class="fld"><label class="f" for="is-name">ชื่อ–นามสกุล</label><input class="inp" id="is-name" name="name" maxlength="120" autocomplete="off" placeholder="เช่น สมชาย ใจดี" required>
         <div class="hint">ระบบตัดคำนำหน้า เว้นวรรค และเครื่องหมาย เพื่อตรวจชื่อซ้ำ</div></div>
       <div class="grid2">
-        <div class="fld"><label class="f" for="is-prov">จังหวัดต้นทาง</label><select class="inp" id="is-prov" name="province" required><option value="">เลือกจังหวัด</option>${PROVINCES.map(p => `<option>${esc(p)}</option>`).join('')}</select></div>
+        <div class="fld"><label class="f" for="is-prov">จังหวัด (ภูมิลำเนาตามบัตรประชาชน)</label><select class="inp" id="is-prov" name="province" required><option value="">เลือกจังหวัด</option>${PROVINCES.map(p => `<option>${esc(p)}</option>`).join('')}</select></div>
         <div class="fld"><label class="f" for="is-phone">เบอร์โทรศัพท์</label><input class="inp" id="is-phone" name="phone" type="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="08X-XXX-XXXX" required></div>
       </div>
       <div id="prov-note"></div>
       <div class="grid2">
-        <div class="fld"><label class="f" for="is-hotel">โรงแรม/ที่พัก</label><input class="inp" id="is-hotel" maxlength="120" autocomplete="off" placeholder="ชื่อโรงแรมที่พักในเชียงราย" list="hotel-list" required><datalist id="hotel-list"></datalist></div>
-        <div class="fld"><label class="f" for="is-nights">จำนวนคืนที่พัก</label><input class="inp" id="is-nights" type="number" inputmode="numeric" min="1" max="60" step="1" placeholder="เช่น 2" required></div>
       </div>
-      <div class="fld"><label class="f" for="is-note">ข้อมูลอื่น ๆ (ถ้ามี)</label><textarea class="inp" id="is-note" maxlength="500" placeholder="เช่น วันที่เข้าพัก เลขที่การจอง หรือหมายเหตุจากหลักฐาน" style="min-height:70px"></textarea></div>
-      <label class="check" style="margin-bottom:16px"><input type="checkbox" id="is-ok"><span>ตรวจหลักฐานการเดินทางมาเชียงรายทาง LINE และคุณสมบัตินักท่องเที่ยวชาวไทยแล้ว</span></label>
+      <fieldset class="fld" style="border:0;padding:0;margin:0 0 16px"><legend class="f" style="padding:0">หมวดการใช้จ่ายในเชียงราย (เลือกได้หลายหมวด)</legend>
+        <div class="grid2" style="gap:8px">${SPEND_CATS.map(([c, l]) => `<label class="check"><input type="checkbox" name="is-cat" value="${c}"><span>${esc(l)}</span></label>`).join('')}</div>
+        <div class="hint">ไม่จำเป็นต้องเข้าพัก — ใช้จ่ายหมวดใดก็ได้รวมกันครบ ${money(MIN_SPEND)} บาท</div></fieldset>
+      <div class="fld"><label class="f" for="is-spend">ยอดใช้จ่ายรวมตามใบเสร็จ (บาท)</label><input class="inp" id="is-spend" type="number" inputmode="numeric" min="${MIN_SPEND}" step="1" placeholder="ไม่น้อยกว่า ${money(MIN_SPEND)}" style="max-width:260px"></div>
+      <div class="fld"><label class="f" for="is-note">ข้อมูลอื่น ๆ (ถ้ามี)</label><textarea class="inp" id="is-note" maxlength="500" placeholder="เช่น ร้าน/สถานที่ที่ใช้จ่าย เลขที่ใบเสร็จ หรือหมายเหตุจากหลักฐาน" style="min-height:70px"></textarea></div>
+      <label class="check" style="margin-bottom:16px"><input type="checkbox" id="is-ok"><span>ตรวจหลักฐานทาง LINE แล้ว: บัตรประชาชนด้านหน้า (ภูมิลำเนานอกจังหวัดเชียงราย) และใบเสร็จใช้จ่ายในเชียงรายรวมครบ 1,000 บาท</span></label>
       <div id="is-err" role="alert"></div>
       <button class="btn" id="is-btn" style="width:100%">${ic('ticket-plus')}ออกคูปอง</button>
     </form>
     <section class="card" id="issued"><h2>คูปองล่าสุด</h2>${emptyBox('คูปองที่ออกจะแสดงที่นี่ เพื่อดาวน์โหลดและส่งทาง LINE', 'image')}</section>
   </div>`;
   const f = $('#issue-form');
-  api.rpc('api_list_coupons', { p_search: null, p_status: null, p_limit: 500, p_offset: 0 }).then(r => {
-    const hs = [...new Set(r.rows.map(x => x.hotel).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'th'));
-    const dl = $('#hotel-list'); if (dl) dl.innerHTML = hs.map(h => `<option value="${esc(h)}">`).join('');
-  }).catch(() => {});
-  $('#is-prov').onchange = e => { $('#prov-note').innerHTML = e.target.value === 'เชียงราย' ? `<div class="alert info small" style="margin-bottom:14px">${ic('info')}<div>ผู้รับสิทธิมีจังหวัดต้นทางเป็นเชียงราย — โปรดตรวจคุณสมบัตินักท่องเที่ยวตามเงื่อนไขโครงการ</div></div>` : ''; icons(); };
+  $('#is-prov').onchange = e => { $('#prov-note').innerHTML = e.target.value === 'เชียงราย' ? `<div class="alert err small" style="margin-bottom:14px">${ic('ban')}<div>ไม่เข้าเงื่อนไข: ผู้รับสิทธิต้องมีภูมิลำเนานอกจังหวัดเชียงราย</div></div>` : ''; icons(); };
   f.onsubmit = async e => {
     e.preventDefault();
     const name = $('#is-name').value.trim().replace(/\s+/g, ' '), prov = $('#is-prov').value, phoneRaw = $('#is-phone').value, phone = normPhone(phoneRaw);
@@ -1675,19 +1707,20 @@ VIEWS.issue = async (el) => {
     if (name.length < 3 || !/\S+\s+\S+/.test(name)) { errs.push(ERR.INVALID_NAME); $('#is-name').setAttribute('aria-invalid', 'true'); }
     if (!prov) { errs.push(ERR.INVALID_PROVINCE); $('#is-prov').setAttribute('aria-invalid', 'true'); }
     if (!phone) { errs.push(ERR.INVALID_PHONE); $('#is-phone').setAttribute('aria-invalid', 'true'); }
-    const hotel = $('#is-hotel').value.trim().replace(/\s+/g, ' '), nights = Number($('#is-nights').value), note = $('#is-note').value.trim();
-    if (hotel.length < 2) { errs.push(ERR.INVALID_HOTEL); $('#is-hotel').setAttribute('aria-invalid', 'true'); }
-    if (!Number.isInteger(nights) || nights < 1 || nights > 60) { errs.push(ERR.INVALID_NIGHTS); $('#is-nights').setAttribute('aria-invalid', 'true'); }
+    const cats = $$('input[name=is-cat]:checked', f).map(x => x.value), spend = Number($('#is-spend').value), note = $('#is-note').value.trim();
+    if (prov === 'เชียงราย') { errs.push(ERR.PROVINCE_NOT_ELIGIBLE); $('#is-prov').setAttribute('aria-invalid', 'true'); }
+    if (!cats.length) errs.push(ERR.INVALID_SPEND_CATS);
+    if (!Number.isInteger(spend) || spend < MIN_SPEND) { errs.push(ERR.INVALID_SPEND); $('#is-spend').setAttribute('aria-invalid', 'true'); }
     if (!$('#is-ok').checked) errs.push('กรุณายืนยันว่าตรวจหลักฐานและคุณสมบัติแล้ว');
     if (errs.length) { $('#is-err').innerHTML = `<div class="alert err" style="margin-bottom:14px">${ic('triangle-alert')}<div>${errs.map(esc).join('<br>')}</div></div>`; icons(); return; }
     $('#is-err').innerHTML = '';
     const ok = await confirmDialog('ยืนยันออกคูปอง', `<dl class="dl"><dt>ชื่อ–นามสกุล</dt><dd>${esc(name)}</dd><dt>จังหวัด</dt><dd>${esc(prov)}</dd><dt>เบอร์โทร</dt><dd class="num">${esc(fmtPhone(phone))}</dd>
-      <dt>โรงแรม/ที่พัก</dt><dd>${esc(hotel)}</dd><dt>จำนวนคืน</dt><dd>${nights} คืน</dd>${note ? `<dt>ข้อมูลอื่น ๆ</dt><dd>${esc(note)}</dd>` : ''}</dl>
+      <dt>หมวดการใช้จ่าย</dt><dd>${esc(catText(cats))}</dd><dt>ยอดใช้จ่ายรวม</dt><dd class="num">${money(spend)} บาท</dd>${note ? `<dt>ข้อมูลอื่น ๆ</dt><dd>${esc(note)}</dd>` : ''}</dl>
       <p class="muted small">ระบบจะกันโควตา 1 สิทธิ และคูปองมีอายุ ${S.me.campaign.lifetime_hours} ชั่วโมง (ไม่เกินวันสิ้นสุดแคมเปญ)</p>`, 'ออกคูปอง');
     if (!ok) return;
     $('#is-btn').disabled = true;
     try {
-      const c = await api.rpc('api_issue_coupon', { p_name: name, p_province: prov, p_phone: phoneRaw, p_hotel: hotel, p_nights: nights, p_note: note || null });
+      const c = await api.rpc('api_issue_coupon', { p_name: name, p_province: prov, p_phone: phoneRaw, p_categories: cats, p_spend: spend, p_note: note || null });
       f.reset(); $('#prov-note').innerHTML = '';
       await showIssued(c);
       toast('ออกคูปองสำเร็จ ' + fmtCode(c.display_code));
@@ -1721,15 +1754,15 @@ VIEWS.coupons = async (el, opts = {}) => {
   const st = S.cst ||= { q: '', status: '', offset: 0 }, LIM = 50;
   const chips = [['', 'ทั้งหมด'], ['AVAILABLE', 'พร้อมใช้'], ['REDEEMED', 'ใช้แล้ว'], ['EXPIRED', 'หมดอายุ'], ['CANCELLED', 'ยกเลิก']];
   el.innerHTML = `${pageHead('รายการคูปอง', 'ค้นหา ดาวน์โหลดซ้ำ (ไม่สร้างสิทธิใหม่) และยกเลิกคูปองที่ยังไม่ใช้')}
-    <section class="card"><div class="row" style="margin-bottom:12px"><div style="flex:1 1 260px;position:relative"><input class="inp" id="cq" placeholder="ค้นหาชื่อ / รหัสคูปอง / เบอร์โทร / โรงแรม / Transaction ID" value="${esc(st.q)}" aria-label="ค้นหา"></div></div>
+    <section class="card"><div class="row" style="margin-bottom:12px"><div style="flex:1 1 260px;position:relative"><input class="inp" id="cq" placeholder="ค้นหาชื่อ / รหัสคูปอง / เบอร์โทร / Transaction ID" value="${esc(st.q)}" aria-label="ค้นหา"></div></div>
     <div class="chips" role="group" aria-label="กรองสถานะ">${chips.map(([v, t]) => `<button class="chip" data-s="${v}" aria-pressed="${st.status === v}">${t}</button>`).join('')}</div>
     <div id="clist" style="margin-top:14px"><div class="skel"></div></div></section>`;
   const load = async () => {
     const box = $('#clist');
     try {
       const r = await api.rpc('api_list_coupons', { p_search: st.q || null, p_status: st.status || null, p_limit: LIM, p_offset: st.offset });
-      box.innerHTML = r.rows.length ? `<div class="tbl-wrap"><table class="stack"><thead><tr><th>รหัสคูปอง</th><th>ผู้รับสิทธิ</th><th>จังหวัด</th><th>เบอร์โทร</th><th>ที่พัก</th><th>ออกเมื่อ</th><th>ใช้ได้ถึง</th><th>สถานะ</th><th>การใช้สิทธิ</th><th></th></tr></thead><tbody>
-        ${r.rows.map(c => `<tr><td class="code">${esc(fmtCode(c.display_code))}</td><td>${esc(c.recipient_name)}</td><td>${esc(c.province)}</td><td class="num">${esc(fmtPhone(c.phone))}</td><td>${esc(c.hotel || '–')}${c.nights ? `<div class="hint">${c.nights} คืน</div>` : ''}${c.note ? `<div class="hint">${esc(c.note)}</div>` : ''}</td>
+      box.innerHTML = r.rows.length ? `<div class="tbl-wrap"><table class="stack"><thead><tr><th>รหัสคูปอง</th><th>ผู้รับสิทธิ</th><th>จังหวัด</th><th>เบอร์โทร</th><th>การใช้จ่าย</th><th>ออกเมื่อ</th><th>ใช้ได้ถึง</th><th>สถานะ</th><th>การใช้สิทธิ</th><th></th></tr></thead><tbody>
+        ${r.rows.map(c => `<tr><td class="code">${esc(fmtCode(c.display_code))}</td><td>${esc(c.recipient_name)}</td><td>${esc(c.province)}</td><td class="num">${esc(fmtPhone(c.phone))}</td><td>${c.spend ? `<span class="num">${money(c.spend)} บาท</span>` : '–'}${c.categories ? `<div class="hint">${esc(catText(c.categories))}</div>` : ''}${c.note ? `<div class="hint">${esc(c.note)}</div>` : ''}</td>
           <td class="num">${esc(fmtDT(c.issued_at))}</td><td class="num">${esc(fmtDT(c.expires_at))}</td><td>${badge(c.status)}${c.cancel_reason ? `<div class="hint">${esc(c.cancel_reason)}</div>` : ''}</td>
           <td>${c.transaction_id ? `<div class="small">${esc(c.merchant_name)}</div><div class="hint num">${esc(c.transaction_id)} · ${esc(fmtDT(c.redeemed_at))}</div>` : ''}</td>
           <td>${c.status === 'AVAILABLE' ? `<div class="row" style="flex-wrap:nowrap"><button class="btn ghost sm" data-dl="${esc(c.id)}">${ic('download')}PNG</button><button class="btn danger-ghost sm" data-cx="${esc(c.id)}" data-code="${esc(c.display_code)}" data-name="${esc(c.recipient_name)}">${ic('ban')}ยกเลิก</button></div>` : ''}</td></tr>`).join('')}
@@ -1766,7 +1799,9 @@ VIEWS.merchants = async (el) => {
   const list = await merchantsList();
   el.innerHTML = `${pageHead('จัดการร้านค้า', `ร้านค้าร่วมโครงการ ${list.length} ร้าน · ร้านละ 1 บัญชี · ไม่เปิดสมัครบัญชีสาธารณะ`, `<button class="btn sm" id="m-add">${ic('plus')}เพิ่มร้านค้า</button>`)}
   <section class="card"><div class="tbl-wrap"><table class="stack"><thead><tr><th>#</th><th>ร้านค้า</th><th>สถานะร้าน</th><th>บัญชีผู้ใช้</th><th class="r">ใช้สิทธิ</th><th></th></tr></thead><tbody>
-  ${list.map(m => `<tr><td class="num">${m.id}</td><td><b>${esc(m.name)}</b></td><td>${m.active ? '<span class="badge b-AVAILABLE">เปิดใช้งาน</span>' : '<span class="badge b-CANCELLED">ปิดใช้งาน</span>'}</td>
+  ${list.map(m => `<tr><td class="num">${m.id}</td><td><b>${esc(m.name)}</b>${m.legal_name ? `<div class="hint">${esc(m.legal_name)}</div>` : ''}
+      <div class="hint">${m.phone ? 'โทร. ' + esc(fmtTel(m.phone)) + ' · ' : ''}${m.tax_id ? 'เลขผู้เสียภาษี ' + esc(fmtTaxId(m.tax_id)) : ''}${m.entity_type ? ' · ' + entityText(m.entity_type) : ''}${m.vat_registered != null ? ' · ' + vatText(m.vat_registered) : ''}</div>
+      ${shopInfoMissing(m).length ? `<div class="hint" style="color:var(--warn)">${ic('triangle-alert')} ยังไม่ครบสำหรับใบแจ้งหนี้: ${esc(shopInfoMissing(m).join(', '))}</div>` : ''}</td><td>${m.active ? '<span class="badge b-AVAILABLE">เปิดใช้งาน</span>' : '<span class="badge b-CANCELLED">ปิดใช้งาน</span>'}</td>
     <td>${m.account ? `<span class="code">${esc(m.account.username)}</span> ${m.account.active ? '' : '<span class="badge b-CANCELLED">บัญชีถูกปิด</span>'}` : '<span class="muted">ยังไม่มีบัญชี</span>'}</td>
     <td class="r num">${intf(m.redeemed_count)}</td>
     <td><div class="row">
@@ -1788,11 +1823,25 @@ VIEWS.merchants = async (el) => {
     <button type="button" class="btn ghost" data-gen="${id}" title="สุ่มรหัสผ่าน">${ic('dices')}</button></div><div class="hint">อย่างน้อย 10 ตัว มีตัวอักษรอังกฤษและตัวเลข ส่งให้ร้านผ่านช่องทางที่ปลอดภัย</div></div>`;
   const genPw = ov => $$('[data-gen]', ov).forEach(b => b.onclick = () => { const A = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint8Array(12)); let p = [...r].map(x => A[x % A.length]).join(''); if (!/\d/.test(p)) p = p.slice(0, 11) + '7'; $('#' + b.dataset.gen, ov).value = p; });
   const fail = (ov, id, e) => { if (AUTH_ERRORS.has(e.code)) { handleError(e); return; } $(id, ov).textContent = errText(e); return false; };
-  $$('[data-ed]', el).forEach(b => b.onclick = () => { const m = byId(b.dataset.ed); modal({ title: 'แก้ไขร้านค้า #' + m.id,
+  $$('[data-ed]', el).forEach(b => b.onclick = () => { const m = byId(b.dataset.ed); modal({ title: 'แก้ไขร้านค้า #' + m.id, wide: true,
     body: `<div class="fld"><label class="f" for="m-n">ชื่อร้าน</label><input class="inp" id="m-n" maxlength="120" value="${esc(m.name)}"></div>
-      <label class="check"><input type="checkbox" id="m-a" ${m.active ? 'checked' : ''}><span>เปิดใช้งานร้าน (ปิดแล้วร้านจะสแกน/ตัดสิทธิไม่ได้)</span></label><div class="ferr" id="m-e"></div>`,
+      <div class="fld"><label class="f" for="m-ln">ชื่อตามทะเบียน (ถ้าต่างจากชื่อร้าน)</label><input class="inp" id="m-ln" maxlength="200" value="${esc(m.legal_name || '')}" placeholder="เช่น บริษัท ... จำกัด หรือ ชื่อ–นามสกุลเจ้าของร้าน"></div>
+      <div class="fld"><label class="f" for="m-ad">ที่อยู่ร้าน</label><textarea class="inp" id="m-ad" maxlength="300" style="min-height:70px">${esc(m.address || '')}</textarea></div>
+      <div class="fld"><label class="f" for="m-ph">เบอร์โทรศัพท์ร้าน</label><input class="inp" id="m-ph" type="tel" inputmode="tel" maxlength="20" value="${esc(fmtTel(m.phone))}" placeholder="เช่น 053-123-456 หรือ 081-234-5678"></div>
+      <div class="grid2"><div class="fld"><label class="f" for="m-tx">เลขประจำตัวผู้เสียภาษี (13 หลัก)</label><input class="inp" id="m-tx" inputmode="numeric" maxlength="17" value="${esc(fmtTaxId(m.tax_id))}" placeholder="X-XXXX-XXXXX-XX-X"></div>
+        <div class="fld"><span class="f">ประเภทผู้ประกอบการ</span><div class="row">
+          <label class="check" style="flex:1"><input type="radio" name="m-et" value="JURISTIC" ${m.entity_type === 'JURISTIC' ? 'checked' : ''}><span>นิติบุคคล</span></label>
+          <label class="check" style="flex:1"><input type="radio" name="m-et" value="INDIVIDUAL" ${m.entity_type === 'INDIVIDUAL' ? 'checked' : ''}><span>บุคคลธรรมดา</span></label></div></div></div>
+      <div class="fld"><span class="f">ภาษีมูลค่าเพิ่ม (VAT)</span><div class="row">
+        <label class="check" style="flex:1"><input type="radio" name="m-vat" value="1" ${m.vat_registered === true ? 'checked' : ''}><span>จดทะเบียน VAT (ใบแจ้งหนี้แยก VAT 7%)</span></label>
+        <label class="check" style="flex:1"><input type="radio" name="m-vat" value="0" ${m.vat_registered === false ? 'checked' : ''}><span>ไม่จดทะเบียน VAT</span></label></div></div>
+      <label class="check"><input type="checkbox" id="m-a" ${m.active ? 'checked' : ''}><span>เปิดใช้งานร้าน (ปิดแล้วร้านจะสแกน/ตัดสิทธิไม่ได้)</span></label>
+      <p class="hint" style="margin-top:8px">ข้อมูลนี้ใช้ในรายงานและใบแจ้งหนี้ของร้าน · ร้านค้าเห็นได้แต่แก้เองไม่ได้</p><div class="ferr" id="m-e"></div>`,
     actions: [{ label: 'ยกเลิก', cls: 'ghost', value: false }, { label: 'บันทึก', run: async ov => {
-      try { await api.rpc('api_admin_update_merchant', { p_id: m.id, p_name: $('#m-n', ov).value, p_active: $('#m-a', ov).checked }); toast('บันทึกแล้ว'); go('merchants'); }
+      const et = $('input[name=m-et]:checked', ov), vt = $('input[name=m-vat]:checked', ov);
+      try { await api.rpc('api_admin_update_merchant', { p_id: m.id, p_name: $('#m-n', ov).value, p_active: $('#m-a', ov).checked,
+          p_legal_name: $('#m-ln', ov).value, p_address: $('#m-ad', ov).value, p_shop_phone: $('#m-ph', ov).value, p_tax_id: $('#m-tx', ov).value,
+          p_entity_type: et ? et.value : null, p_vat: vt ? vt.value === '1' : null }); toast('บันทึกแล้ว'); go('merchants'); }
       catch (e) { return fail(ov, '#m-e', e); } } }] }); });
   $$('[data-cr]', el).forEach(b => b.onclick = () => { const m = byId(b.dataset.cr); modal({ title: 'สร้างบัญชีร้าน: ' + m.name,
     body: `<div class="fld"><label class="f" for="a-u">ชื่อผู้ใช้</label><input class="inp" id="a-u" value="shop${m.id}" autocapitalize="none" spellcheck="false"><div class="hint">a-z 0-9 . _ - ยาว 3–32 ตัว</div></div>${pwField('a-p', 'รหัสผ่านเริ่มต้น')}<div class="ferr" id="a-e"></div>`,
@@ -1838,6 +1887,10 @@ const voidSection = (list, admin) => list && list.length ? `<section class="card
   <div class="tbl-wrap"><table class="stack"><thead><tr><th>วันที่ใช้สิทธิ</th><th>Transaction ID</th><th>ผู้รับสิทธิ</th>${admin ? '<th>ร้าน</th>' : ''}<th class="r">ค่าบริการ</th><th>ลบเมื่อ</th><th>เหตุผล</th></tr></thead><tbody>
   ${list.map(x => `<tr style="color:var(--muted)"><td class="num">${esc(fmtDT(x.redeemed_at))}</td><td class="code small"><s>${esc(x.transaction_id)}</s></td><td>${esc(x.recipient_name)}</td>${admin ? `<td>${esc(x.merchant_name)}</td>` : ''}
     <td class="r num"><s>${money2(x.service_amount)}</s></td><td class="num">${esc(fmtDT(x.voided_at))}</td><td>${esc(x.void_reason || '')}</td></tr>`).join('')}</tbody></table></div></section>` : '';
+const fmtTaxId = id => id && /^\d{13}$/.test(id) ? id.replace(/^(\d)(\d{4})(\d{5})(\d{2})(\d)$/, '$1-$2-$3-$4-$5') : (id || '');
+const entityText = t => t === 'JURISTIC' ? 'นิติบุคคล' : t === 'INDIVIDUAL' ? 'บุคคลธรรมดา' : '';
+const vatText = v => v === true ? 'จดทะเบียน VAT' : v === false ? 'ไม่จดทะเบียน VAT' : '';
+const shopInfoMissing = i => !i ? ['ข้อมูลร้าน'] : [!i.address && 'ที่อยู่', !i.phone && 'เบอร์โทร', !i.tax_id && 'เลขประจำตัวผู้เสียภาษี', !i.entity_type && 'ประเภทผู้ประกอบการ', i.vat_registered == null && 'สถานะ VAT'].filter(Boolean);
 const sumCards = (s, count) => `<div class="cards">${kpi('จำนวนรายการ', intf(count))}${kpi('ค่าบริการรวม', money(s.service_amount), 'บาท')}${kpi('ส่วนลด (ททท. สนับสนุน)', money(s.discount_amount), 'บาท')}${kpi('ยอดจ่ายจริงของนักท่องเที่ยว', money(s.customer_paid), 'บาท')}</div>`;
 
 async function exportReport(kind, from, to, merchantId) {
@@ -1846,7 +1899,30 @@ async function exportReport(kind, from, to, merchantId) {
   return exportPdf(r);
 }
 const safeCell = v => typeof v === 'string' && /^[=+\-@\t\r]/.test(v) ? "'" + v : v; // กัน spreadsheet formula injection
+const TAT_CR = { name: 'การท่องเที่ยวแห่งประเทศไทย (ททท.) สำนักงานเชียงราย', address: '448/16 ถ.สิงหไคล ต.เวียง อ.เมืองเชียงราย จ.เชียงราย 57000',
+  tel: '053744674-5', taxId: '0994000165277' };
+const NOTE_SHOP = '*รายงานนี้เป็นข้อมูลประกอบ และใช้เป็นหลักฐานการขอเบิกจ่ายหรืออนุมัติเบิกจ่ายจาก ททท. สำนักงานเชียงราย';
+const NOTE_ALL = 'หมายเหตุ: รายงานนี้เป็นข้อมูลประกอบเท่านั้น ไม่ใช่หลักฐานยืนยันการจ่ายหรืออนุมัติเบิก ฝ่ายการเงินตรวจสอบด้วย Transaction ID และต้นฉบับใบเสร็จ';
+const dLongFmt = new Intl.DateTimeFormat('th-TH', { timeZone: TZ, day: 'numeric', month: 'long', year: 'numeric' });
+const fmtDLong = v => v ? dLongFmt.format(typeof v === 'string' && v.length === 10 ? new Date(v + 'T12:00:00+07:00') : new Date(v)) : '–';
+// จำนวนเงินเป็นตัวอักษรภาษาไทย (เช่น 3,000 → สามพันบาทถ้วน)
+function bahtText(num) {
+  const n = Math.round(Number(num || 0) * 100), baht = Math.floor(n / 100), satang = n % 100;
+  const D = ['ศูนย์', 'หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า'], P = ['', 'สิบ', 'ร้อย', 'พัน', 'หมื่น', 'แสน'];
+  const read6 = str => { let o = ''; const L = str.length; for (let i = 0; i < L; i++) { const d = +str[i], pos = L - i - 1; if (!d) continue;
+    if (pos === 1 && d === 1) o += 'สิบ'; else if (pos === 1 && d === 2) o += 'ยี่สิบ'; else if (pos === 0 && d === 1 && L > 1 && +str.slice(0, -1) > 0) o += 'เอ็ด'; else o += D[d] + P[pos]; } return o; };
+  const read = x => x < 1e6 ? read6(String(x)) : read(Math.floor(x / 1e6)) + 'ล้าน' + read6(String(x % 1e6).padStart(6, '0'));
+  return (baht ? read(baht) : 'ศูนย์') + 'บาท' + (satang ? read6(String(satang)) + 'สตางค์' : 'ถ้วน');
+}
+// VAT 7% แบบรวมในยอด: แยกมูลค่าก่อนภาษีและภาษีออกจากยอดที่ขอเบิก
+const vatSplit = total => { const base = Math.round(total / 1.07 * 100) / 100; return { base, vat: Math.round((total - base) * 100) / 100 }; };
+const shopLine = i => i ? (i.legal_name && i.legal_name !== i.name ? `${i.legal_name} (${i.name})` : i.name) : '';
 function reportMeta(r) {
+  if (r.merchant_id) {
+    const i = r.merchant_info || {};
+    return [[`รายการการใช้สิทธิส่วนลดของร้าน ${r.merchant_name || ''}`], [`ระหว่างวันที่ ${fmtDLong(r.from)} ถึงวันที่ ${fmtDLong(r.to)}`],
+      [`ออกรายงานเมื่อวันที่ ${fmtDLong(r.generated_at)}`], ['ที่อยู่ร้าน', i.address || ''], ['โทร.', fmtTel(i.phone)], ['เลขประจำตัวผู้เสียภาษี', fmtTaxId(i.tax_id)]];
+  }
   return [[(r.campaign_name || cname()) + ' — รายงานการใช้สิทธิส่วนลดสปา'], ['ททท. สำนักงานเชียงราย'],
     ['ช่วงวันที่ (เวลาไทย)', `${fmtD(r.from)} – ${fmtD(r.to)}`], ['ร้าน', r.merchant_name || 'ทุกร้าน'],
     ['ออกรายงานเมื่อ', fmtDT(r.generated_at) + ' โดย ' + r.generated_by]];
@@ -1861,46 +1937,110 @@ function signRows(r) {
 function signHtml(r) {
   if (!r.merchant_id) return '';
   const sg = r.signer || {};
-  return `<div style="display:flex;justify-content:flex-end;margin-top:26px;break-inside:avoid;page-break-inside:avoid"><div style="text-align:center;min-width:330px;line-height:2.1">
+  return `<div style="display:flex;justify-content:flex-end;margin-top:26px;break-inside:avoid;page-break-inside:avoid"><div style="text-align:center;min-width:300px;line-height:2.1">
     <div>${esc(CERT_TEXT)}</div><div style="margin-top:30px">ลงชื่อ ${DOTS}</div>
     <div>( ${sg.name ? esc(sg.name) : DOTS} )</div><div>ตำแหน่ง ${sg.position ? esc(sg.position) : DOTS}</div>
     <div>ร้าน ${esc(r.merchant_name || '')}</div><div>วันที่ ........../........../..........</div></div></div>`;
 }
+// ข้อมูลใบแจ้งหนี้ (ใช้ทั้ง PDF และ Excel)
+function invoiceData(r) {
+  const i = r.merchant_info || { name: r.merchant_name }, total = +r.range_totals.discount_amount, count = r.range_totals.count;
+  const unit = count ? total / count : 300;
+  return { i, total, count, unit, vat: i.vat_registered === true ? vatSplit(total) : null, sg: r.signer || {},
+    purpose: `เพื่อเป็นค่าคูปองส่วนลดร้าน ${r.merchant_name || i.name || ''} ระหว่างวันที่ ${fmtDLong(r.from)} ถึงวันที่ ${fmtDLong(r.to)} จำนวน ${intf(count)} รายการ (ตามเอกสารแนบ)` };
+}
+function invoiceHtml(r) {
+  const v = invoiceData(r), i = v.i, line = (label, val) => `<div style="display:flex;gap:8px"><span style="flex:0 0 170px">${label}</span><span style="flex:1">${val ? esc(val) : DOTS}</span></div>`;
+  return `<section style="page-break-after:always;break-after:page;font-size:12pt;line-height:1.7">
+    <div style="text-align:center;font-size:20pt;font-weight:700;margin-bottom:14px">ใบแจ้งหนี้</div>
+    <div style="display:flex;justify-content:space-between;gap:24px;align-items:flex-start">
+      <div style="flex:1"><div style="font-weight:700;font-size:13pt">${esc(shopLine(i) || r.merchant_name || '')}</div>
+        ${line('ที่อยู่', i.address)}${line('โทร.', fmtTel(i.phone))}${line('เลขประจำตัวผู้เสียภาษี', fmtTaxId(i.tax_id))}</div>
+      <div style="white-space:nowrap">วันที่ ${esc(fmtDLong(r.generated_at))}</div></div>
+    <div style="margin-top:18px">ขอเบิกเงินกับ <b>${esc(TAT_CR.name)}</b></div>
+    <div>ที่อยู่ ${esc(TAT_CR.address)}</div>
+    <div>โทร. ${esc(TAT_CR.tel)} &nbsp;&nbsp; เลขประจำตัวผู้เสียภาษี ${esc(TAT_CR.taxId)}</div>
+    <p style="margin:16px 0 8px">${esc(v.purpose)}</p>
+    <table style="width:100%;border-collapse:collapse;margin:6px 0 10px">
+      <thead><tr><th style="text-align:left">รายการ</th><th class="r" style="width:16%">จำนวน</th><th class="r" style="width:18%">ราคาต่อหน่วย (บาท)</th><th class="r" style="width:20%">จำนวนเงิน (บาท)</th></tr></thead>
+      <tbody><tr><td>ค่าคูปองส่วนลด ${esc(r.campaign_name || cname())}</td><td class="r">${intf(v.count)} รายการ</td><td class="r">${money2(v.unit)}</td><td class="r">${money2(v.total)}</td></tr>
+      ${v.vat ? `<tr><td colspan="3" class="r">มูลค่าก่อนภาษีมูลค่าเพิ่ม</td><td class="r">${money2(v.vat.base)}</td></tr>
+        <tr><td colspan="3" class="r">ภาษีมูลค่าเพิ่ม 7%</td><td class="r">${money2(v.vat.vat)}</td></tr>` : ''}
+      <tr><td colspan="3" class="r"><b>รวมเป็นเงินทั้งสิ้น</b></td><td class="r"><b>${money2(v.total)}</b></td></tr></tbody></table>
+    <p>เป็นจำนวนเงิน <b>${money2(v.total)}</b> บาท (${esc(bahtText(v.total))})${v.vat ? ' ซึ่งรวมภาษีมูลค่าเพิ่ม 7% แล้ว' : ''}</p>
+    <div style="display:flex;justify-content:flex-end;margin-top:40px"><div style="text-align:center;min-width:300px;line-height:2.2">
+      <div>ลงชื่อ ${DOTS} ผู้ขอเบิกเงิน</div><div>( ${v.sg.name ? esc(v.sg.name) : DOTS} )</div><div>ตำแหน่ง ${v.sg.position ? esc(v.sg.position) : DOTS}</div></div></div>
+  </section>`;
+}
+function invoiceSheetRows(r) {
+  const v = invoiceData(r), i = v.i;
+  return [['ใบแจ้งหนี้'], [], [shopLine(i) || r.merchant_name || ''], ['ที่อยู่', i.address || ''], ['โทร.', fmtTel(i.phone)], ['เลขประจำตัวผู้เสียภาษี', fmtTaxId(i.tax_id)], ['วันที่', fmtDLong(r.generated_at)], [],
+    ['ขอเบิกเงินกับ', TAT_CR.name], ['ที่อยู่', TAT_CR.address], ['โทร.', TAT_CR.tel], ['เลขประจำตัวผู้เสียภาษี', TAT_CR.taxId], [],
+    [v.purpose], [], ['รายการ', 'จำนวน (รายการ)', 'ราคาต่อหน่วย (บาท)', 'จำนวนเงิน (บาท)'],
+    [`ค่าคูปองส่วนลด ${r.campaign_name || cname()}`, v.count, v.unit, v.total],
+    ...(v.vat ? [['มูลค่าก่อนภาษีมูลค่าเพิ่ม', '', '', v.vat.base], ['ภาษีมูลค่าเพิ่ม 7%', '', '', v.vat.vat]] : []),
+    ['รวมเป็นเงินทั้งสิ้น', '', '', v.total], [`เป็นจำนวนเงิน ${money2(v.total)} บาท (${bahtText(v.total)})${v.vat ? ' ซึ่งรวมภาษีมูลค่าเพิ่ม 7% แล้ว' : ''}`], [],
+    ['ลงชื่อ ' + DOTS + ' ผู้ขอเบิกเงิน'], [`( ${v.sg.name || DOTS} )`], ['ตำแหน่ง ' + (v.sg.position || DOTS)]].map(a => a.map(safeCell));
+}
 function exportXlsx(r) {
   if (!window.XLSX) throw new AppError('LIB_MISSING');
-  const head = ['ลำดับ', 'Transaction ID', 'Coupon ID', 'ชื่อผู้รับสิทธิ', 'จังหวัด', 'ร้าน', 'ประเภทบริการ', 'วันที่เวลาใช้สิทธิ', 'ค่าบริการ (บาท)', 'ส่วนลด (บาท)', 'ยอดจ่ายจริง (บาท)', 'หมายเหตุ', ...(r.with_stay ? ['โรงแรม/ที่พัก', 'จำนวนคืน'] : [])];
+  const shop = !!r.merchant_id;
+  const head = ['ลำดับ', 'Transaction ID', 'Coupon ID', 'ชื่อผู้รับสิทธิ', 'จังหวัด', 'ร้าน', 'ประเภทบริการ', 'วันที่เวลาใช้สิทธิ', 'ค่าบริการ (บาท)', 'ส่วนลด (บาท)', 'ยอดจ่ายจริง (บาท)', 'หมายเหตุ', ...(r.with_spend ? ['หมวดการใช้จ่าย', 'ยอดใช้จ่ายรวม (บาท)'] : [])];
   const rows = r.rows.map((x, i) => [i + 1, x.transaction_id, fmtCode(x.coupon_id), x.recipient_name, x.province, x.merchant_name,
     x.service_label + (x.service_detail ? ': ' + x.service_detail : ''), fmtDT(x.redeemed_at), +x.service_amount, +x.discount_amount, +x.customer_paid, x.corrected ? 'แก้ไขโดย ททท.' : '',
-    ...(r.with_stay ? [x.hotel || '', x.nights == null ? '' : +x.nights] : [])].map(safeCell));
-  const t = r.range_totals;
-  const aoa = [...reportMeta(r).map(a => a.map(safeCell)), [], head, ...rows, ['', 'รวมช่วงวันที่', '', '', '', '', '', `${t.count} รายการ`, +t.service_amount, +t.discount_amount, +t.customer_paid, ''], ...signRows(r).map(a => a.length ? ['', ...a] : a)];
+    ...(r.with_spend ? [catText(x.categories), x.spend == null ? '' : +x.spend] : [])].map(safeCell));
+  const t = r.range_totals, meta = reportMeta(r).map(a => a.map(safeCell)), note = shop ? NOTE_SHOP : NOTE_ALL;
+  const aoa = [...meta, [], head, ...rows, ['', 'รวมช่วงวันที่', '', '', '', '', '', `${t.count} รายการ`, +t.service_amount, +t.discount_amount, +t.customer_paid, ''],
+    [], [note], ...signRows(r).map(a => a.length ? ['', ...a] : a)];
   const ws = XLSX.utils.aoa_to_sheet(aoa);
-  ws['!cols'] = [6, 22, 17, 24, 16, 24, 22, 22, 15, 13, 16, 16, 26, 10].map(w => ({ wch: w }));
-  const first = 8; for (let i = first; i <= first + rows.length; i++) for (const col of ['I', 'J', 'K']) { const c = ws[col + i]; if (c && c.t === 'n') c.z = '#,##0.00'; }
+  ws['!cols'] = [6, 22, 17, 24, 16, 24, 22, 22, 15, 13, 16, 16, 32, 16].map(w => ({ wch: w }));
+  const first = meta.length + 3; for (let i = first; i <= first + rows.length; i++) for (const col of ['I', 'J', 'K']) { const c = ws[col + i]; if (c && c.t === 'n') c.z = '#,##0.00'; }
   const cu = r.cumulative_totals;
-  const sum = [...reportMeta(r), [], ['สรุป', 'จำนวนรายการ', 'ค่าบริการรวม (บาท)', 'ส่วนลด (บาท)', 'ยอดจ่ายจริง (บาท)'],
+  const sum = [...meta, [], ['สรุป', 'จำนวนรายการ', 'ค่าบริการรวม (บาท)', 'ส่วนลด (บาท)', 'ยอดจ่ายจริง (บาท)'],
     ['ช่วงวันที่ที่เลือก', t.count, +t.service_amount, +t.discount_amount, +t.customer_paid],
     [`ยอดสะสมตั้งแต่เริ่มโครงการถึง ${fmtD(r.to)}`, cu.count, +cu.service_amount, +cu.discount_amount, +cu.customer_paid],
     ...(r.by_merchant && r.by_merchant.length ? [[], ['แยกตามร้าน (ช่วงวันที่)', 'จำนวนรายการ', 'ค่าบริการรวม (บาท)', 'ส่วนลด (บาท)', 'ยอดจ่ายจริง (บาท)'],
       ...r.by_merchant.map(m => [safeCell(m.merchant_name), +m.count, +m.service_amount, +m.discount_amount, +m.customer_paid])] : []),
-    [], ['หมายเหตุ: รายงานนี้เป็นข้อมูลประกอบเท่านั้น ไม่ใช่หลักฐานยืนยันการจ่ายหรืออนุมัติเบิก ฝ่ายการเงินตรวจสอบด้วย Transaction ID และต้นฉบับใบเสร็จ'], ...signRows(r)];
+    [], [note], ...signRows(r)];
   const ws2 = XLSX.utils.aoa_to_sheet(sum); ws2['!cols'] = [{ wch: 44 }, { wch: 14 }, { wch: 18 }, { wch: 14 }, { wch: 18 }];
-  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws2, 'สรุป'); XLSX.utils.book_append_sheet(wb, ws, 'รายการใช้สิทธิ');
+  const wb = XLSX.utils.book_new();
+  if (shop) { const wi = XLSX.utils.aoa_to_sheet(invoiceSheetRows(r)); wi['!cols'] = [{ wch: 46 }, { wch: 16 }, { wch: 20 }, { wch: 20 }];
+    for (const k of Object.keys(wi)) if (k[0] !== '!' && wi[k].t === 'n' && /^[CD]/.test(k)) wi[k].z = '#,##0.00';
+    XLSX.utils.book_append_sheet(wb, wi, 'ใบแจ้งหนี้'); }
+  XLSX.utils.book_append_sheet(wb, ws2, 'สรุป'); XLSX.utils.book_append_sheet(wb, ws, 'รายการใช้สิทธิ');
   XLSX.writeFile(wb, `5RE-report-${r.from}_${r.to}${r.merchant_id ? '-shop' + r.merchant_id : ''}.xlsx`);
 }
-function exportPdf(r) {
+function shopReportHtml(r) {
   const t = r.range_totals, cu = r.cumulative_totals;
-  $('#print-area').innerHTML = `<div style="display:flex;align-items:center;gap:14px;margin-bottom:8px">${LOGO_DATA_URL ? `<img src="${LOGO_DATA_URL}" style="height:42px">` : ''}
+  return `<section style="font-size:10.5pt">
+    <div style="font-size:15pt;font-weight:700">รายการการใช้สิทธิส่วนลดของร้าน ${esc(r.merchant_name || '')}</div>
+    <div>ระหว่างวันที่ ${esc(fmtDLong(r.from))} ถึงวันที่ ${esc(fmtDLong(r.to))}</div>
+    <div style="margin-bottom:8px">ออกรายงานเมื่อวันที่ ${esc(fmtDLong(r.generated_at))}</div>
+    <table style="width:auto;margin:6px 0 12px"><tr><th></th><th>จำนวน</th><th>ค่าบริการรวม</th><th>ส่วนลด</th><th>ยอดจ่ายจริง</th></tr>
+      <tr><td>ช่วงวันที่ที่เลือก</td><td class="r">${intf(t.count)}</td><td class="r">${money2(t.service_amount)}</td><td class="r">${money2(t.discount_amount)}</td><td class="r">${money2(t.customer_paid)}</td></tr>
+      <tr><td>ยอดสะสมตั้งแต่เริ่มโครงการ</td><td class="r">${intf(cu.count)}</td><td class="r">${money2(cu.service_amount)}</td><td class="r">${money2(cu.discount_amount)}</td><td class="r">${money2(cu.customer_paid)}</td></tr></table>
+    <table class="shoprep" style="width:100%"><thead><tr><th>#</th><th>Transaction ID / คูปอง</th><th>ผู้รับสิทธิ</th><th>ประเภทบริการ</th><th>วันที่เวลา</th><th>ค่าบริการ</th><th>ส่วนลด</th><th>ยอดจ่ายจริง</th></tr></thead><tbody>
+      ${r.rows.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.transaction_id)}<br><span style="font-size:8.5pt">${esc(fmtCode(x.coupon_id))}</span></td><td>${esc(x.recipient_name)}</td>
+        <td>${esc(x.service_label)}${x.service_detail ? ': ' + esc(x.service_detail) : ''}${x.corrected ? ' **' : ''}</td><td>${esc(fmtDT(x.redeemed_at))}</td>
+        <td class="r">${money2(x.service_amount)}</td><td class="r">${money2(x.discount_amount)}</td><td class="r">${money2(x.customer_paid)}</td></tr>`).join('') || '<tr><td colspan="8">ไม่มีรายการในช่วงวันที่นี้</td></tr>'}
+      <tr><td colspan="5" class="r"><b>รวม ${intf(t.count)} รายการ</b></td><td class="r"><b>${money2(t.service_amount)}</b></td><td class="r"><b>${money2(t.discount_amount)}</b></td><td class="r"><b>${money2(t.customer_paid)}</b></td></tr>
+    </tbody></table>
+    <p style="margin-top:10px;font-size:9.5pt">${esc(NOTE_SHOP)}${r.rows.some(x => x.corrected) ? '<br>** แก้ไขยอด/ประเภทบริการโดย ททท. พร้อมบันทึกเหตุผล' : ''}</p>${signHtml(r)}</section>`;
+}
+function exportPdf(r) {
+  const t = r.range_totals, cu = r.cumulative_totals, shop = !!r.merchant_id;
+  $('#page-size').textContent = `@media print{@page{size:A4 ${shop ? 'portrait' : 'landscape'};margin:${shop ? '15mm 14mm' : '12mm'}}}`;
+  $('#print-area').innerHTML = shop ? invoiceHtml(r) + shopReportHtml(r) : `<div style="display:flex;align-items:center;gap:14px;margin-bottom:8px">${LOGO_DATA_URL ? `<img src="${LOGO_DATA_URL}" style="height:42px">` : ''}
     <div><div style="font-size:15pt;font-weight:700">รายงานการใช้สิทธิส่วนลดสปา — ${esc(r.campaign_name || cname())}</div><div>ททท. สำนักงานเชียงราย</div></div></div>
-    <p>ช่วงวันที่ (เวลาไทย): <b>${esc(fmtD(r.from))} – ${esc(fmtD(r.to))}</b> · ร้าน: <b>${esc(r.merchant_name || 'ทุกร้าน')}</b> · ออกรายงาน ${esc(fmtDT(r.generated_at))} โดย ${esc(r.generated_by)}</p>
+    <p>ช่วงวันที่ (เวลาไทย): <b>${esc(fmtD(r.from))} – ${esc(fmtD(r.to))}</b> · ร้าน: <b>ทุกร้าน</b> · ออกรายงาน ${esc(fmtDT(r.generated_at))} โดย ${esc(r.generated_by)}</p>
     <table style="width:auto;margin:8px 0 12px"><tr><th></th><th>จำนวน</th><th>ค่าบริการรวม</th><th>ส่วนลด</th><th>ยอดจ่ายจริง</th></tr>
       <tr><td>ช่วงวันที่ที่เลือก</td><td class="r">${intf(t.count)}</td><td class="r">${money2(t.service_amount)}</td><td class="r">${money2(t.discount_amount)}</td><td class="r">${money2(t.customer_paid)}</td></tr>
       <tr><td>ยอดสะสมตั้งแต่เริ่มโครงการถึง ${esc(fmtD(r.to))}</td><td class="r">${intf(cu.count)}</td><td class="r">${money2(cu.service_amount)}</td><td class="r">${money2(cu.discount_amount)}</td><td class="r">${money2(cu.customer_paid)}</td></tr></table>
-    <table><thead><tr><th>#</th><th>Transaction ID</th><th>Coupon ID</th><th>ชื่อผู้รับสิทธิ</th><th>จังหวัด</th><th>ร้าน</th><th>ประเภทบริการ</th><th>วันที่เวลา</th><th>ค่าบริการ</th><th>ส่วนลด</th><th>ยอดจ่ายจริง</th>${r.with_stay ? '<th>ที่พัก</th>' : ''}</tr></thead><tbody>
+    <table class="allrep"><thead><tr><th>#</th><th>Transaction ID</th><th>Coupon ID</th><th>ชื่อผู้รับสิทธิ</th><th>จังหวัด</th><th>ร้าน</th><th>ประเภทบริการ</th><th>วันที่เวลา</th><th>ค่าบริการ</th><th>ส่วนลด</th><th>ยอดจ่ายจริง</th>${r.with_spend ? '<th>การใช้จ่ายในเชียงราย</th>' : ''}</tr></thead><tbody>
       ${r.rows.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.transaction_id)}</td><td>${esc(fmtCode(x.coupon_id))}</td><td>${esc(x.recipient_name)}</td><td>${esc(x.province)}</td><td>${esc(x.merchant_name)}</td>
-        <td>${esc(x.service_label)}${x.service_detail ? ': ' + esc(x.service_detail) : ''}${x.corrected ? ' *' : ''}</td><td>${esc(fmtDT(x.redeemed_at))}</td><td class="r">${money2(x.service_amount)}</td><td class="r">${money2(x.discount_amount)}</td><td class="r">${money2(x.customer_paid)}</td>${r.with_stay ? `<td>${esc(x.hotel || '')}${x.nights ? ' (' + x.nights + ' คืน)' : ''}</td>` : ''}</tr>`).join('') || '<tr><td colspan="12">ไม่มีรายการในช่วงวันที่นี้</td></tr>'}
+        <td>${esc(x.service_label)}${x.service_detail ? ': ' + esc(x.service_detail) : ''}${x.corrected ? ' *' : ''}</td><td>${esc(fmtDT(x.redeemed_at))}</td><td class="r">${money2(x.service_amount)}</td><td class="r">${money2(x.discount_amount)}</td><td class="r">${money2(x.customer_paid)}</td>${r.with_spend ? `<td>${x.spend ? money(x.spend) + ' บาท' : ''}${x.categories ? ' (' + esc(catText(x.categories)) + ')' : ''}</td>` : ''}</tr>`).join('') || '<tr><td colspan="12">ไม่มีรายการในช่วงวันที่นี้</td></tr>'}
     </tbody></table>
-    <p style="margin-top:10px;font-size:9.5pt">* แก้ไขยอด/ประเภทบริการโดย ททท. พร้อมบันทึกเหตุผล · รายงานนี้เป็นข้อมูลประกอบเท่านั้น ไม่ใช่หลักฐานยืนยันการจ่ายหรืออนุมัติเบิก ฝ่ายการเงินตรวจสอบด้วย Transaction ID และต้นฉบับใบเสร็จ</p>${signHtml(r)}`;
+    <p style="margin-top:10px;font-size:9.5pt">* แก้ไขยอด/ประเภทบริการโดย ททท. พร้อมบันทึกเหตุผล · ${esc(NOTE_ALL.replace('หมายเหตุ: ', ''))}</p>`;
   const clear = () => { $('#print-area').innerHTML = ''; window.removeEventListener('afterprint', clear); };
   window.addEventListener('afterprint', clear);
   setTimeout(() => window.print(), 50);
@@ -1932,7 +2072,7 @@ VIEWS.reports = async (el) => {
         <p class="muted small" style="margin-top:12px">ยอดสะสมตั้งแต่เริ่มโครงการถึง ${esc(fmtD(st.to))} (${esc(rp.merchant_name || 'ทุกร้าน')}): ${intf(cu.count)} รายการ · ส่วนลด ${money(cu.discount_amount)} บาท · ค่าบริการ ${money(cu.service_amount)} บาท</p></section>
         <section class="card">${h.rows.length ? `<div class="tbl-wrap"><table class="stack wide"><thead><tr><th>วันที่เวลา</th><th>Transaction / คูปอง</th><th>ผู้รับสิทธิ</th><th>ร้าน</th><th>บริการ</th><th class="r">ค่าบริการ</th><th class="r">ส่วนลด</th><th class="r">จ่ายจริง</th><th></th></tr></thead><tbody>
           ${h.rows.map(x => `<tr><td class="num">${esc(fmtDT(x.redeemed_at))}</td><td><div class="code small">${esc(x.transaction_id)}</div><div class="hint code">${esc(fmtCode(x.display_code))}</div></td>
-            <td>${esc(x.recipient_name)}<div class="hint">${esc(x.province)}${x.hotel ? ' · ' + esc(x.hotel) + (x.nights ? ' ' + x.nights + ' คืน' : '') : ''}</div></td><td>${esc(x.merchant_name)}</td>
+            <td>${esc(x.recipient_name)}<div class="hint">${esc(x.province)}${x.spend ? ' · ใช้จ่าย ' + money(x.spend) + ' บาท' : ''}</div></td><td>${esc(x.merchant_name)}</td>
             <td>${esc(x.service_label)}${x.service_detail ? `<div class="hint">${esc(x.service_detail)}</div>` : ''}${fixNote(x)}</td>
             <td class="r num">${money2(x.service_amount)}</td><td class="r num">${money2(x.discount_amount)}</td><td class="r num">${money2(x.customer_paid)}</td>
             <td><div class="row" style="flex-wrap:nowrap"><button class="btn ghost sm" data-fix="${esc(x.id)}">${ic('pencil')}แก้ไข</button><button class="btn danger-ghost sm" data-void="${esc(x.id)}">${ic('trash-2')}ลบ</button></div></td></tr>`).join('')}
@@ -2237,9 +2377,10 @@ VIEWS.history = async (el) => {
 
 VIEWS.report = async (el) => {
   const { st, html } = reportFilters('mr');
-  el.innerHTML = `${pageHead('รายงาน', esc(S.me.merchant_name) + ' · Export เฉพาะร้านของฉัน', exportBtns)}<section class="card">${html}</section>
-    <section class="card" id="sg"><h2>ผู้ลงนามรับรองรายงาน</h2>
-      <p class="muted small" style="margin-bottom:12px">ชื่อและตำแหน่งจะพิมพ์ใต้ช่องลงนามท้ายรายงาน PDF และ Excel เพื่อเซ็นกำกับก่อนส่ง ททท. — บันทึกไว้สำหรับร้านของคุณ ใช้ได้ทุกเครื่อง</p>
+  el.innerHTML = `${pageHead('รายงานและใบแจ้งหนี้', esc(S.me.merchant_name) + ' · PDF = ใบแจ้งหนี้ + รายการแนบ (แนวตั้ง) · Excel มีแผ่นใบแจ้งหนี้', exportBtns)}<section class="card">${html}</section>
+    <section class="card" id="shopinfo"><h2>ข้อมูลร้านสำหรับใบแจ้งหนี้</h2><div id="si-body" class="muted small">กำลังโหลด…</div></section>
+    <section class="card" id="sg"><h2>ผู้ลงนามรับรองรายงานและใบแจ้งหนี้</h2>
+      <p class="muted small" style="margin-bottom:12px">ชื่อและตำแหน่งจะพิมพ์ในช่อง "ผู้ขอเบิกเงิน" ของใบแจ้งหนี้ และช่องลงนามท้ายรายงาน PDF/Excel — บันทึกไว้สำหรับร้านของคุณ ใช้ได้ทุกเครื่อง</p>
       <div class="grid2"><div class="fld"><label class="f" for="sg-n">ชื่อ–นามสกุลผู้ลงนาม</label><input class="inp" id="sg-n" maxlength="120" autocomplete="name" placeholder="เช่น นางสาวสมหญิง ใจงาม"></div>
         <div class="fld"><label class="f" for="sg-p">ตำแหน่ง</label><input class="inp" id="sg-p" maxlength="120" autocomplete="organization-title" placeholder="เช่น เจ้าของร้าน / ผู้จัดการร้าน"></div></div>
       <div class="row"><button type="button" class="btn ghost" id="sg-save">${ic('pen-line')}บันทึกผู้ลงนาม</button><span class="hint" id="sg-msg" role="status"></span></div>
@@ -2266,6 +2407,13 @@ VIEWS.report = async (el) => {
     const out = $('#mr-out');
     try {
       const r = await api.rpc('api_report', { p_from: st.from, p_to: st.to, p_merchant_id: null });
+      const si = r.merchant_info, miss = shopInfoMissing(si);
+      $('#si-body').innerHTML = si ? `<dl class="dl"><dt>ชื่อร้าน</dt><dd>${esc(si.name)}</dd>${si.legal_name ? `<dt>ชื่อตามทะเบียน</dt><dd>${esc(si.legal_name)}</dd>` : ''}
+        <dt>ที่อยู่</dt><dd>${esc(si.address || '–')}</dd><dt>เบอร์โทร</dt><dd class="num">${esc(fmtTel(si.phone) || '–')}</dd><dt>เลขประจำตัวผู้เสียภาษี</dt><dd class="num">${esc(fmtTaxId(si.tax_id) || '–')}</dd>
+        <dt>ประเภท</dt><dd>${esc(entityText(si.entity_type) || '–')}</dd><dt>VAT</dt><dd>${esc(vatText(si.vat_registered) || '–')}</dd></dl>
+        ${miss.length ? `<div class="alert warn small">${ic('triangle-alert')}<div>ข้อมูลยังไม่ครบ (${esc(miss.join(', '))}) — ใบแจ้งหนี้จะเว้นช่องไว้ให้เขียนเอง · แจ้ง ททท. สำนักงานเชียงรายเพื่อบันทึกข้อมูล</div></div>`
+          : `<p class="hint">หากข้อมูลไม่ถูกต้อง กรุณาแจ้ง ททท. สำนักงานเชียงราย (ร้านค้าแก้ไขเองไม่ได้)</p>`}` : '';
+      icons();
       if (!filled && r.signer) { filled = true; $('#sg-n').value = r.signer.name || ''; $('#sg-p').value = r.signer.position || ''; setSaved(r.signer.name, r.signer.position, r.signer.updated_at); }
       out.innerHTML = `<section class="card"><h2>ช่วงวันที่ ${esc(fmtD(r.from))} – ${esc(fmtD(r.to))}</h2>${sumCards(r.range_totals, r.range_totals.count)}</section>
         <section class="card"><h2>ยอดสะสมตั้งแต่เริ่มโครงการถึง ${esc(fmtD(r.to))}</h2>${sumCards(r.cumulative_totals, r.cumulative_totals.count)}</section>
